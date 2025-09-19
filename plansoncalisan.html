@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Bilişim Teknolojileri ve Yazılım</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg: #F5F7FA;
+  --text: #2c3e50;
+  --accent: #3498db;
+  --light-accent: #5faee3;
+  --muted: #95a5a6;
+  --card-bg: #FFFFFF;
+  --border: #ECF0F1;
+  --radius: 8px;
+  --pad: 20px;
+  --live-status-color: #8c9fae;
+}
+.dark-mode{
+  --bg: #1A1A1A;
+  --text: #ECF0F1;
+  --accent: #3498db;
+  --light-accent: #5faee3;
+  --muted: #7f8c8d;
+  --card-bg: #2c3e50;
+  --border: #34495e;
+  --live-status-color: #7f8c8d;
+}
+body{
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  transition: background-color 0.3s, color 0.3s;
+}
+.header{
+  padding: 15px 20px;
+  background-color: var(--card-bg);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background-color 0.3s, border-bottom 0.3s;
+}
+.header-info{
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+.header h1{
+  font-size: 1.3rem;
+  margin: 0;
+  color: var(--accent);
+}
+.header .header-info-name{
+  font-size: 1.2rem;
+  margin: 0;
+  color: var(--light-accent);
+  font-weight: 400;
+}
+.header-right{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.header-topic{
+  font-size: 1.2rem;
+  margin: 0;
+  color: var(--light-accent);
+  font-weight: 400;
+}
+.live-status {
+    font-size: 0.9em;
+    color: var(--live-status-color);
+    margin-top: 5px;
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+}
+.status-text {
+    font-weight: bold;
+}
+.current-time {
+    font-weight: 400;
+    font-size: 0.9em;
+}
+.progress-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 200px;
+    font-weight: 400;
+}
+.progress-bar-container {
+    width: 100%;
+    height: 4px;
+    background-color: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 2px;
+}
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background-color: var(--accent);
+    transition: width 1s linear;
+}
+.progress-time-text {
+    font-size: 0.9em;
+    font-weight: bold;
+    color: var(--live-status-color);
+}
+.app-container{
+  display: flex;
+  min-height: calc(100vh - 75px);
+  position: relative;
+}
+.sidebar{
+  width: 250px;
+  position: fixed;
+  height: calc(100vh - 85px);
+  top: 85px;
+  left: -250px;
+  background-color: var(--card-bg);
+  border-right: 1px solid var(--border);
+  padding: var(--pad) 0;
+  flex-shrink: 0;
+  overflow-y: auto;
+  transition: left 0.3s ease, background-color 0.3s, border-right 0.3s;
+  z-index: 900;
+}
+.sidebar.active{
+  left: 0;
+}
+.sidebar::-webkit-scrollbar {
+  display: none;
+}
+.sidebar{
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.sidebar-header{
+  padding: 0 var(--pad) 15px var(--pad);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: border-bottom 0.3s;
+}
+.search-container {
+    margin-left: auto;
+}
+.search-container input {
+    width: 150px;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background-color: var(--card-bg);
+    color: var(--text);
+    font-family: inherit;
+    transition: all 0.3s;
+}
+.week-list{
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.week-list > li {
+  cursor: pointer;
+  transition: background-color 0.2s;
+  font-size: 0.9em;
+  color: var(--text);
+  transition: color 0.3s, background-color 0.3s;
+}
+.week-list > li.past {
+    color: var(--muted);
+}
+.week-header {
+    display: block;
+    padding: 5px var(--pad); /* Yükseklik azaltıldı */
+    transition: background-color 0.2s;
+}
+.week-header-text {
+    font-weight: 700;
+}
+.topic-list{
+    list-style: none;
+    padding-left: calc(var(--pad) + 1ch);
+    margin-top: 0;
+    margin-bottom: 0;
+    display: none;
+}
+.topic-list-item {
+    padding: 4px 0; /* Yükseklik azaltıldı */
+    cursor: pointer;
+    font-size: 0.9em;
+    color: var(--text);
+    transition: background-color 0.2s, color 0.3s;
+    border-left: 2px solid transparent;
+}
+.topic-list-item.active {
+    background-color: #e0e8f0;
+    color: var(--accent);
+    border-left: 2px solid var(--accent);
+}
+.dark-mode .topic-list-item.active {
+    background-color: #34495e;
+}
+
+.main-content{
+  flex-grow: 1;
+  padding: 30px 20px;
+  overflow-y: auto;
+  transition: margin-left 0.3s ease;
+  margin-left: 0;
+}
+.main-content.shifted{
+  margin-left: 250px;
+}
+.container{
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.card{
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--pad);
+  margin-bottom: 30px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+  transition: background-color 0.3s, border 0.3s, box-shadow 0.3s;
+}
+.dark-mode .card{
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+.info-bar{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+.info-item{
+  background-color: #F8F9FA;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.9em;
+  color: #555;
+  font-weight: 700;
+  transition: background-color 0.3s, color 0.3s;
+}
+.dark-mode .info-item{
+  background-color: #34495e;
+  color: #ECF0F1;
+}
+.info-item .thin-text{
+    font-weight: 400;
+}
+.section-title{
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 0;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 5px;
+  margin-bottom: 20px;
+}
+.defter-notes-container{
+  padding-left: 20px;
+  border-left: 3px solid var(--accent);
+}
+.note{
+  margin-bottom: 10px;
+}
+.topic-image{
+  max-width: 100%;
+  max-height: 300px;
+  width: auto;
+  object-fit: cover;
+  border-radius: var(--radius);
+  margin-top: 25px;
+  margin-bottom: 25px;
+}
+.controls{
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.btn-container {
+    position: relative;
+}
+.btn{
+  padding: 10px 15px;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 700;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+.btn-ghost{
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text);
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+.btn-ghost:hover{
+  background-color: var(--border);
+}
+.dark-mode .btn-ghost:hover {
+  background-color: #34495e;
+}
+.btn-accent{
+  background-color: var(--accent);
+  color: white;
+  transition: background-color 0.3s;
+}
+.btn-accent:hover{
+  background-color: #2980b9;
+}
+.pdf-embed-section{
+  display: none;
+  margin-top: 25px;
+  width: 100%;
+  height: 700px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  transition: border-color 0.3s;
+}
+.pdf-embed-section iframe{
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+.menu-toggle {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: var(--radius);
+  transition: all 0.3s;
+  position: fixed;
+  top: 100px;
+  left: 20px;
+  z-index: 1001;
+}
+.dark-mode-toggle {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    font-size: 1.2rem;
+    color: var(--text);
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    transition: all 0.3s;
+    z-index: 2000;
+}
+.dark-mode-toggle.shifted {
+    left: 270px;
+}
+.dark-mode-toggle:hover {
+    transform: scale(1.1);
+}
+.dark-mode .dark-mode-toggle {
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+}
+.back-to-top{
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  font-size: 1.5rem;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  display: none;
+  transition: opacity 0.3s ease, background-color 0.3s, box-shadow 0.3s;
+  z-index: 999;
+}
+.dark-mode .back-to-top {
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        left: -100%;
+        transition: left 0.3s ease;
+        padding-top: 80px;
+        border-right: none;
+    }
+    .sidebar.active {
+        left: 0;
+        padding: var(--pad);
+    }
+    .main-content.shifted {
+      margin-left: 0;
+    }
+    .week-list {
+        display: block;
+        padding: 0;
+        white-space: normal;
+    }
+    .week-list > li {
+        border-bottom: 1px solid var(--border);
+    }
+}
+
+/* SEKME YAPISI STİLLERİ */
+.tab-container {
+  margin-top: 25px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+.tab-buttons {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.tab-btn {
+  padding: 10px 20px;
+  cursor: pointer;
+  border: none;
+  background-color: transparent;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+  transition: all 0.3s ease;
+}
+.tab-btn:hover {
+  color: var(--text);
+}
+.tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.tab-pane {
+  display: none; /* Varsayılan olarak tüm içerikleri gizle */
+  padding: 0 10px;
+  line-height: 1.7;
+}
+.tab-pane.active {
+  display: block; /* Sadece aktif olanı göster */
+}
+
+/* Notlar bölümü için ek stil */
+#notlarimContent .notes-container {
+  height: 250px;
+  width: 100%;
+  position: relative;
+}
+#notlarimContent #notesArea {
+    width: 100%;
+    height: 100%;
+    padding: 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    resize: vertical;
+    background-color: var(--card-bg);
+    color: var(--text);
+    transition: background-color 0.3s, color 0.3s;
+}
+#notlarimContent #downloadNotesBtn {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    z-index: 10;
+}
+</style>
+</head>
+<body>
+<button class="menu-toggle" id="menuToggle">☰</button>
+<div class="header">
+  <div class="header-info">
+    <h1>Bilişim Teknolojileri ve Yazılım</h1>
+    <span class="header-info-name">Öğretmen: İlker TAŞKIN</span>
+  </div>
+  <div class="header-right">
+    <span class="header-topic" id="headerTopic"></span>
+    <div class="live-status" id="liveStatus">
+        <div class="progress-info">
+            <span class="progress-time-text" id="statusText"></span>
+            <span class="current-time" id="currentTime"></span>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<div class="app-container">
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Hafta ara...">
+            </div>
+        </div>
+        <ul class="week-list" id="weekList"></ul>
+    </div>
+    <div class="main-content" id="mainContent">
+        <div class="container">
+          <div class="card">
+            <div id="mainArea"></div>
+            
+            <div class="tab-container">
+              <div class="tab-buttons">
+                <button class="tab-btn active" data-tab="kazanim">📝 Kazanım</button>
+                <button class="tab-btn" data-tab="surec">⚙️ Süreç</button>
+                <button class="tab-btn" data-tab="farklilastirma">🎯 Farklılaştırma</button>
+                <button class="tab-btn" data-tab="notlarim">✍️ Notlarım</button>
+              </div>
+              <div class="tab-content">
+                <div id="kazanimContent" class="tab-pane active">
+                  </div>
+                <div id="surecContent" class="tab-pane">
+                  </div>
+                <div id="farklilastirmaContent" class="tab-pane">
+                  </div>
+                <div id="notlarimContent" class="tab-pane">
+                  <div class="notes-container">
+                    <textarea id="notesArea" placeholder="Bu haftaya ait notlarınızı buraya yazabilirsiniz..."></textarea>
+                    <button class="btn btn-ghost" id="downloadNotesBtn">💾</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="controls">
+              <div style="flex: 1;"></div>
+              <button class="btn btn-accent" id="embedPdfBtn">📄 Sunu</button>
+              <button class="btn btn-accent" id="openPdfBtn" title="Sunuyu Aç">📂</button>
+            </div>
+          </div>
+          <div class="pdf-embed-section" id="pdfEmbedSection">
+            <iframe id="pdfFrame" src=""></iframe>
+          </div>
+        </div>
+    </div>
+</div>
+
+<button class="dark-mode-toggle" id="darkModeToggle">☀️</button>
+<button class="back-to-top" id="backToTopBtn">↑</button>
+
+<input type="file" id="fileInput" accept=".pdf" style="display: none;">
+
+<script>
+const weeks = [{"week":1,"date":"08-12 Eylül","topics":[{"name":"Bilişim Teknolojilerinin Sınıflandırılması","defter_notes":"BTY.5.1.1. Günlük yaşamda kullanılan bilişim teknolojilerini sınıflandırabilme","teacher_notes":"BTY.5.1.1. Günlük yaşamda kullanılan bilişim teknolojilerini sınıflandırabilme","surec":"a) Bilişim teknolojilerine ilişkin temel kavramları belirler.\nb) Geçmişten günümüze bilişim teknolojilerindeki benzerlikleri ve farklılıkları\nilişkilendirir.\nc) Bilişim teknolojilerini kullanım alanlarına göre gruplandırır.","farkli":"a) Bilişim teknolojilerine ilişkin temel kavramları belirler.\nb) Geçmişten günümüze bilişim teknolojilerindeki benzerlikleri ve farklılıkları\nilişkilendirir.\nc) Bilişim teknolojilerini kullanım alanlarına göre gruplandırır."}]}
+,{"week":2,"date":"15-19 Eylül","topics":[{"name":"Bilişim Teknolojilerinin Etkileri ve Dijital Sağlık","defter_notes":"BTY.5.1.2. Bilişim teknolojilerinin birey ve toplum üzerindeki etkilerini özetleyebilme","teacher_notes":"BTY.5.1.2. Bilişim teknolojilerinin birey ve toplum üzerindeki etkilerini özetleyebilme","surec":"a) Farklı bilişim teknolojilerinin olumlu ve olumsuz yönleri ile ilgili çözümleme\nyapar.\nb) Farklı bilişim teknolojilerinin kullanımına göre fiziksel güvenlik önlemleri ile\nilgili sınıflandırma yapar.\nc) Bilişim teknolojilerini kullanmanın beden ve ruh sağlığı üzerindeki etkilerini\nkendi cümleleriyle ifade eder.","farkli":"a) Farklı bilişim teknolojilerinin olumlu ve olumsuz yönleri ile ilgili çözümleme\nyapar.\nb) Farklı bilişim teknolojilerinin kullanımına göre fiziksel güvenlik önlemleri ile\nilgili sınıflandırma yapar.\nc) Bilişim teknolojilerini kullanmanın beden ve ruh sağlığı üzerindeki etkilerini\nkendi cümleleriyle ifade eder."}]}
+,{"week":3,"date":"22-26 Eylül","topics":[{"name":"Bilişim Teknolojilerinin Etkileri ve Dijital Sağlık","defter_notes":"BTY.5.1.2. Bilişim teknolojilerinin birey ve toplum üzerindeki etkilerini özetleyebilme","teacher_notes":"BTY.5.1.2. Bilişim teknolojilerinin birey ve toplum üzerindeki etkilerini özetleyebilme","surec":"a) Farklı bilişim teknolojilerinin olumlu ve olumsuz yönleri ile ilgili çözümleme\nyapar.\nb) Farklı bilişim teknolojilerinin kullanımına göre fiziksel güvenlik önlemleri ile\nilgili sınıflandırma yapar.\nc) Bilişim teknolojilerini kullanmanın beden ve ruh sağlığı üzerindeki etkilerini\nkendi cümleleriyle ifade eder."},{"name":"Dijital Vatandaşlık Uygulamaları","defter_notes":"BTY.5.1.3. Dijital vatandaşlık uygulamalarını sınıflandırabilme","teacher_notes":"BTY.5.1.3. Dijital vatandaşlık uygulamalarını sınıflandırabilme","surec":"a) Dijital kimlik kavramını belirler.\nb) Dijital ayak izinin etkilerini bilişim teknolojilerinin kullanım alanları ile ilişkilendirir.\nc) Dijital vatandaşlık uygulamalarını kullanım alanlarına göre gruplandırır.","farkli":"a) Dijital kimlik kavramını belirler.\nb) Dijital ayak izinin etkilerini bilişim teknolojilerinin kullanım alanları ile ilişkilendirir.\nc) Dijital vatandaşlık uygulamalarını kullanım alanlarına göre gruplandırır."}]}
+,{"week":4,"date":"29 Eylül-03 Ekim","topics":[{"name":"Dijital Vatandaşlık Uygulamaları","defter_notes":"BTY.5.1.3. Dijital vatandaşlık uygulamalarını sınıflandırabilme","teacher_notes":"BTY.5.1.3. Dijital vatandaşlık uygulamalarını sınıflandırabilme","surec":"a) Dijital kimlik kavramını belirler.\nb) Dijital ayak izinin etkilerini bilişim teknolojilerinin kullanım alanları ile ilişkilendirir.\nc) Dijital vatandaşlık uygulamalarını kullanım alanlarına göre gruplandırır.","farkli":"a) Dijital kimlik kavramını belirler.\nb) Dijital ayak izinin etkilerini bilişim teknolojilerinin kullanım alanları ile ilişkilendirir.\nc) Dijital vatandaşlık uygulamalarını kullanım alanlarına göre gruplandırır."}]}
+,{"week":5,"date":"06-10 Ekim","topics":[{"name":"Dijital Vatandaşlık Uygulamaları","defter_notes":"BTY.5.1.3. Dijital vatandaşlık uygulamalarını sınıflandırabilme","teacher_notes":"BTY.5.1.3. Dijital vatandaşlık uygulamalarını sınıflandırabilme","surec":"a) Dijital kimlik kavramını belirler.\nb) Dijital ayak izinin etkilerini bilişim teknolojilerinin kullanım alanları ile ilişkilendirir.\nc) Dijital vatandaşlık uygulamalarını kullanım alanlarına göre gruplandırır.","farkli":"a) Dijital kimlik kavramını belirler.\nb) Dijital ayak izininin etkilerini bilişim teknolojilerinin kullanım alanları ile ilişkilendirir.\nc) Dijital vatandaşlık uygulamalarını kullanım alanlarına göre gruplandırır."},{"name":"Yapay Zekâda Temel Kavram ve Özellikler","defter_notes":"BTY.5.1.4. Yapay zekâ ile ilgili temel kavramları ve özellikleri sorgulayabilme","teacher_notes":"BTY.5.1.4. Yapay zekâ ile ilgili temel kavramları ve özellikleri sorgulayabilme","surec":"a) Yapay zekâ ile ilgili temel kavram ve özelliklere ilişkin merak ettiği konuları\ntanımlar.\nb) Yapay zekâ ile ilgili temel kavram ve özellikleri hakkında sorular sorar.\nc) Yapay zekâ ile ilgili temel kavram ve özellikleri hakkında bilgi toplar.\nç) Yapay zekânın olası etkilerine ilişkin topladığı bilgiler üzerinden çıkarım\nyapar.","farkli":"a) Yapay zekâ ile ilgili temel kavram ve özelliklere ilişkin merak ettiği konuları\ntanımlar.\nb) Yapay zekâ ile ilgili temel kavram ve özellikleri hakkında sorular sorar.\nc) Yapay zekâ ile ilgili temel kavram ve özellikleri hakkında bilgi toplar.\nç) Yapay zekâ ile ilgili temel kavram ve özellikleri hakkında toplanan bilgilerin\ndoğruluğunu değerlendirir.\nd) Yapay zekânın olası etkilerine ilişkin topladığı bilgiler üzerinden çıkarım\nyapar."}]}
+,{"week":6,"date":"13-17 Ekim","topics":[{"name":"Yapay Zekâda Temel Kavram ve Özellikler","defter_notes":"BTY.5.1.4. Yapay zekâ ile ilgili temel kavramları ve özellikleri sorgulayabilme","teacher_notes":"BTY.5.1.4. Yapay zekâ ile ilgili temel kavramları ve özellikleri sorgulayabilme","surec":"a) Yapay zekâ ile ilgili temel kavram ve özelliklere ilişkin merak ettiği konuları\ntanımlar.\nb) Yapay zekâ ile ilgili temel kavram ve özellikleri hakkında sorular sorar.\nc) Yapay zekâ ile ilgili temel kavram ve özellikleri hakkında bilgi toplar.\nç) Yapay zekâ ile ilgili temel kavram ve özellikleri hakkında toplanan bilgilerin\ndoğruluğunu değerlendirir.\nd) Yapay zekânın olası etkilerine ilişkin topladığı bilgiler üzerinden çıkarım\nyapar.","farkli":"a) Yapay zekâ ile ilgili temel kavram ve özelliklere ilişkin merak ettiği konuları\ntanımlar.\nb) Yapay zekâ ile ilgili temel kavram ve özellikleri hakkında sorular sorar.\nc) Yapay zekâ ile ilgili temel kavram ve özellikleri hakkında bilgi toplar.\nç) Yapay zekâ ile ilgili temel kavram ve özellikleri hakkında toplanan bilgilerin\ndoğruluğunu değerlendirir.\nd) Yapay zekânın olası etkilerine ilişkin topladığı bilgiler üzerinden çıkarım\nyapar."},{"name":"Bilgisayar Sistemlerinin Kullanımı","defter_notes":"BTY.5.1.5. Bilgisayar sistemlerini çözümleyebilme","teacher_notes":"BTY.5.1.5. Bilgisayar sistemlerini çözümleyebilme","surec":"a) Bilgisayar sistemlerinin temel bileşenlerini belirler.\nb) Bilgisayar sistemlerinin temel bileşenleri arasındaki ilişkileri belirler.","farkli":"a) Bilgisayar sistemlerinin temel bileşenlerini belirler.\nb) Bilgisayar sistemlerinin temel bileşenleri arasındaki ilişkileri belirler."}]}
+,{"week":7,"date":"20-24 Ekim","topics":[{"name":"Bilgisayar Sistemlerinin Kullanımı","defter_notes":"BTY.5.1.5. Bilgisayar sistemlerini çözümleyebilme","teacher_notes":"BTY.5.1.5. Bilgisayar sistemlerini çözümleyebilme","surec":"a) Bilgisayar sistemlerinin temel bileşenlerini belirler.\nb) Bilgisayar sistemlerinin temel bileşenleri arasındaki ilişkileri belirler.","farkli":"a) Bilgisayar sistemlerinin temel bileşenlerini belirler.\nb) Bilgisayar sistemlerinin temel bileşenleri arasındaki ilişkileri belirler."},{"name":"Dosya ve Klasör Yönetimi","defter_notes":"BTY.5.1.6. Dosya ve klasör yönetimi ile ilgili temel işlemlerle çalışabilme","teacher_notes":"BTY.5.1.6. Dosya ve klasör yönetimi ile ilgili temel işlemlerle çalışabilme","surec":"a) Temel dosya ve klasör düzenleme işlemlerini belirler.\nb) Temel dosya ve klasör düzenleme işlemlerini kullanır.\nc) Dosya ve klasör sıkıştırma işlemlerini verimlilik kapsamında değerlendirir.","farkli":"a) Temel dosya ve klasör düzenleme işlemlerini belirler.\nb) Temel dosya ve klasör düzenleme işlemlerini kullanır.\nc) Dosya ve klasör sıkıştırma işlemlerini verimlilik kapsamında değerlendirir."}]}
+,{"week":8,"date":"27 Ekim-31 Ekim","topics":[{"name":"Görsel Düzenleme Programlarına Giriş","defter_notes":"BTY.5.2.1 Görsel düzenleme programlarından yararlanabilme","teacher_notes":"BTY.5.2.1 Görsel düzenleme programlarından yararlanabilme","surec":"a) Görsellerin temel özelliklerini tanır.\nb) Uygun görsel düzenleme programını belirler.\nc) Belirlenen görsel düzenleme programının arayüz özelliklerini kullanır.\nç) Kullanılan görsel düzenleme programını kullanım alanları\/verimliliği açısından\ndeğerlendirir.","farkli":"a) Görsellerin temel özelliklerini tanır.\nb) Uygun görsel düzenleme programını belirler.\nc) Belirlenen görsel düzenleme programının arayüz özelliklerini kullanır.\nç) Kullanılan görsel düzenleme programını kullanım alanları\/verimliliği açısından\ndeğerlendirir."}]}
+,{"week":9,"date":"03-07 Kasım","topics":[{"name":"Görsel Düzenleme Programlarına Giriş","defter_notes":"BTY.5.2.1 Görsel düzenleme programlarından yararlanabilme","teacher_notes":"BTY.5.2.1 Görsel düzenleme programlarından yararlanabilme","surec":"a) Görsellerin temel özelliklerini tanır.\nb) Uygun görsel düzenleme programını belirler.\nc) Belirlenen görsel düzenleme programının arayüz özelliklerini kullanır.\nç) Kullanılan görsel düzenleme programını kullanım alanları\/verimliliği açısından\ndeğerlendirir.","farkli":"a) Görsellerin temel özelliklerini tanır.\nb) Uygun görsel düzenleme programını belirler.\nc) Belirlenen görsel düzenleme programının arayüz özelliklerini kullanır.\nç) Kullanılan görsel düzenleme programını kullanım alanları\/verimliliği açısından\ndeğerlendirir."}]}
+,{"week":10,"date":"17-21 Kasım","topics":[{"name":"Görsel Tasarıma Yönelik Kurgu Oluşturma","defter_notes":"BTY.5.2.2 Görsel için kurgu oluşturabilme","teacher_notes":"BTY.5.2.2 Görsel için kurgu oluşturabilme","surec":"a) Görsel tasarlanacak gerçek hayat problemini belirler.\nb) Görsel hazırlama sürecinde kullanılacak hikâye\/senaryo unsurlarını belirler.\nc) Belirlenen unsurları kapsayan hikâye\/senaryo oluşturur.\nç) Hikâyeyi\/senaryoyu bütünlük\/kullanışlılık açısından değerlendirir.","farkli":"a) Görsel tasarlanacak gerçek hayat problemini belirler.\nb) Görsel hazırlama sürecinde kullanılacak hikâye\/senaryo unsurlarını belirler.\nc) Belirlenen unsurları kapsayan hikâye\/senaryo oluşturur.\nç) Hikâyeyi\/senaryoyu bütünlük\/kullanışlılık açısından değerlendirir."},{"name":"Görsel Ürün Geliştirme","defter_notes":"BTY.5.2.3 Görsel dosyası geliştirebilme","teacher_notes":"BTY.5.2.3 Görsel dosyası geliştirebilme","surec":"a) Tasarlanan hikâye\/senaryo unsurlarına uygun bir görsel oluşturur.\nb) Oluşturulan görseli belirlenen ölçütler açısından değerlendirir.","farkli":"a) Tasarlanan hikâye\/senaryo unsurlarına uygun bir görsel oluşturur.\nb) Oluşturulan görseli belirlenen ölçütler açısından değerlendirir."}]}
+,{"week":11,"date":"24-28 Kasım","topics":[{"name":"Görsel Ürün Geliştirme","defter_notes":"BTY.5.2.3 Görsel dosyası geliştirebilme","teacher_notes":"BTY.5.2.3 Görsel dosyası geliştirebilme","surec":"a) Tasarlanan hikâye\/senaryo unsurlarına uygun bir görsel oluşturur.\nb) Oluşturulan görseli belirlenen ölçütler açısından değerlendirir.","farkli":"a) Tasarlanan hikâye\/senaryo unsurlarına uygun bir görsel oluşturur.\nb) Oluşturulan görseli belirlenen ölçütler açısından değerlendirir."},{"name":"Kelime İşlemci Programlarına Giriş","defter_notes":"BTY.5.2.4 Kelime işlemci programlarından yararlanabilme","teacher_notes":"BTY.5.2.4 Kelime işlemci programlarından yararlanabilme","surec":"a) Kelime işlemci programlarının temel özelliklerini tanır.\nb) Uygun kelime işlemci programını belirler.\nc) Belirlenen kelime işlemci programının arayüz özelliklerini kullanır.\nç) Kullanılan kelime işlemci programını kullanım alanları\/verimliliği açısından\ndeğerlendirir.","farkli":"a) Kelime işlemci programlarının temel özelliklerini tanır.\nb) Uygun kelime işlemci programını belirler.\nc) Belirlenen kelime işlemci programının arayüz özelliklerini kullanır.\nç) Kullanılan kelime işlemci programını kullanım alanları\/verimliliği açısından\ndeğerlendirir."}]}
+,{"week":12,"date":"01-05 Aralık","topics":[{"name":"Kelime İşlemci Programlarına Giriş","defter_notes":"BTY.5.2.4 Kelime işlemci programlarından yararlanabilme","teacher_notes":"BTY.5.2.4 Kelime işlemci programlarından yararlanabilme","surec":"a) Kelime işlemci programlarının temel özelliklerini tanır.\nb) Uygun kelime işlemci programını belirler.\nc) Belirlenen kelime işlemci programının arayüz özelliklerini kullanır.\nç) Kullanılan kelime işlemci programını kullanım alanları\/verimliliği açısından\ndeğerlendirir.","farkli":"a) Kelime işlemci programlarının temel özelliklerini tanır.\nb) Uygun kelime işlemci programını belirler.\nc) Belirlenen kelime işlemci programının arayüz özelliklerini kullanır.\nç) Kullanılan kelime işlemci programını kullanım alanları\/verimliliği açısından\ndeğerlendirir."},{"name":"Kelime İşlemci Dosyası Geliştirme","defter_notes":"BTY.5.2.5 Kelime işlemci dosyası geliştirebilme","teacher_notes":"BTY.5.2.5 Kelime işlemci dosyası geliştirebilme","surec":"a) Kelime işlemci dosyası oluşturur.\nb) Oluşturulan kelime işlemci dosyasını belirlenen ölçütler açısından değerlendirir.","farkli":"a) Kelime işlemci dosyası oluşturur.\nb) Oluşturulan kelime işlemci dosyasını belirlenen ölçütler açısından değerlendirir."}]}
+,{"week":13,"date":"08-12 Aralık","topics":[{"name":"Sunum Programlarına Giriş","defter_notes":"BTY.5.2.6 Sunum programlarından yararlanabilme","teacher_notes":"BTY.5.2.6 Sunum programlarından yararlanabilme","surec":"a) Sunum programlarının temel özelliklerini tanır.\nb) Uygun sunum programını belirler.\nc) Belirlenen sunum programının arayüz özelliklerini kullanır.\nç) Kullanılan sunum programını kullanım alanları\/verimliliği açısından değer\nlendirir.","farkli":"a) Sunum programlarının temel özelliklerini tanır.\nb) Uygun sunum programını belirler.\nc) Belirlenen sunum programının arayüz özelliklerini kullanır.\nç) Kullanılan sunum programını kullanım alanları\/verimliliği açısından değer\nlendirir."}]}
+,{"week":14,"date":"15-19 Aralık","topics":[{"name":"Sunum Dosyası Oluşturma","defter_notes":"BTY.5.2.7 Sunum dosyası geliştirebilme","teacher_notes":"BTY.5.2.7 Sunum dosyası geliştirebilme","surec":"a) Sunum dosyası oluşturur.\nb) Oluşturulan sunum dosyasını belirlenen ölçütler açısından değerlendirir.","farkli":"a) Sunum dosyası oluşturur.\nb) Oluşturulan sunum dosyasını belirlenen ölçütler açısından değerlendirir."},{"name":"Bilgisayar Ağları ve Ağ Bileşenleri","defter_notes":"BTY.5.3.1. Bilgisayar ağları ve bileşenlerini sorgulayabilme","teacher_notes":"BTY.5.3.1. Bilgisayar ağları ve bileşenlerini sorgulayabilme","surec":"a) Bilgisayar ağları ve bileşenleri ile ilgili merak ettiği konuları tanımlar.\nb) Bilgisayar ağları ve bileşenleri hakkında sorular sorar.\nc) Bilgisayar ağları ve bileşenleri hakkında bilgi toplar.\nç) Bilgisayar ağları ve bileşenleri hakkında topladığı bilgilerin doğruluğunu değerlendirir.\nd) Bilgisayar ağları ve bileşenleri hakkında topladığı bilgiler hakkında çıkarım yapar.","farkli":"a) Bilgisayar ağları ve bileşenleri ile ilgili merak ettiği konuları tanımlar.\nb) Bilgisayar ağları ve bileşenleri hakkında sorular sorar.\nc) Bilgisayar ağları ve bileşenleri hakkında bilgi toplar.\nç) Bilgisayar ağları ve bileşenleri hakkında topladığı bilgilerin doğruluğunu değerlendirir.\nd) Bilgisayar ağları ve bileşenleri hakkında topladığı bilgiler hakkında çıkarım yapar."}]}
+,{"week":15,"date":"22-26 Aralık","topics":[{"name":"Bilgisayar Ağları ve Ağ Bileşenleri","defter_notes":"BTY.5.3.1. Bilgisayar ağları ve bileşenlerini sorgulayabilme","teacher_notes":"BTY.5.3.1. Bilgisayar ağları ve bileşenlerini sorgulayabilme","surec":"a) Bilgisayar ağları ve bileşenleri ile ilgili merak ettiği konuları tanımlar.\nb) Bilgisayar ağları ve bileşenleri hakkında sorular sorar.\nc) Bilgisayar ağları ve bileşenleri hakkında bilgi toplar.\nç) Bilgisayar ağları ve bileşenleri hakkında topladığı bilgilerin doğruluğunu değerlendirir.\nd) Bilgisayar ağları ve bileşenleri hakkında topladığı bilgiler hakkında çıkarım yapar.","farkli":"a) Bilgisayar ağları ve bileşenleri ile ilgili merak ettiği konuları tanımlar.\nb) Bilgisayar ağları ve bileşenleri hakkında sorular sorar.\nc) Bilgisayar ağları ve bileşenleri hakkında bilgi toplar.\nç) Bilgisayar ağları ve bileşenleri hakkında topladığı bilgilerin doğruluğunu değerlendirir.\nd) Bilgisayar ağları ve bileşenleri hakkında topladığı bilgiler hakkında çıkarım yapar."},{"name":"Bilgisayar Ağ Türleri ve Bağlanma Yöntemleri","defter_notes":"BTY.5.3.2. Bilgisayar ağları ve bağlanma yöntemlerini sınıflandırabilme","teacher_notes":"BTY.5.3.2. Bilgisayar ağları ve bağlanma yöntemlerini sınıflandırabilme","surec":"a) Bilgisayar ağlarında kullanılan bağlanma yöntemlerini belirler.\nb) Bilgisayar ağlarında kullanılan bağlanma yöntem ve teknolojilerini ilişkilendirir.\nc) Bilgisayar ağlarında kullanılan bileşenlerin işlevlerini gruplandırır.","farkli":"a) Bilgisayar ağlarında kullanılan bağlanma yöntemlerini belirler.\nb) Bilgisayar ağlarında kullanılan bağlanma yöntem ve teknolojilerini ilişkilendirir.\nc) Bilgisayar ağlarında kullanılan bileşenlerin işlevlerini gruplandırır."}]}
+,{"week":16,"date":"29 Aralık-02 Ocak","topics":[{"name":"Bilgisayar Ağ Türleri ve Bağlanma Yöntemleri","defter_notes":"BTY.5.3.2. Bilgisayar ağları ve bağlanma yöntemlerini sınıflandırabilme","teacher_notes":"BTY.5.3.2. Bilgisayar ağları ve bağlanma yöntemlerini sınıflandırabilme","surec":"a) Bilgisayar ağlarında kullanılan bağlanma yöntemlerini belirler.\nb) Bilgisayar ağlarında kullanılan bağlanma yöntem ve teknolojilerini ilişkilendirir.\nc) Bilgisayar ağlarında kullanılan bileşenlerin işlevlerini gruplandırır.","farkli":"a) Bilgisayar ağlarında kullanılan bağlanma yöntemlerini belirler.\nb) Bilgisayar ağlarında kullanılan bağlanma yöntem ve teknolojilerini ilişkilendirir.\nc) Bilgisayar ağlarında kullanılan bileşenlerin işlevlerini gruplandırır."}]}
+,{"week":17,"date":"05-09 Ocak","topics":[{"name":"İnternette Bilgi Kaynakları ve Arama Yöntemleri","defter_notes":"BTY.5.3.3. İnternet ile amacına uygun olarak çalışabilme","teacher_notes":"BTY.5.3.3. İnternet ile amacına uygun olarak çalışabilme","surec":"a) İnternette bilgiye ulaşmak için uygun kaynakları belirler.\nb) Bilginin doğruluğunu değerlendirmek için internetteki farklı bilgi kaynaklarını kullanır.\nc) Bilgiye ulaşmak için kullandığı kaynakları uygunluk\/verimlilik kapsamında değerlendirir.","farkli":"a) İnternette bilgiye ulaşmak için uygun kaynakları belirler.\nb) Bilginin doğruluğunu değerlendirmek için internetteki farklı bilgi kaynaklarını kullanır.\nc) Bilgiye ulaşmak için kullandığı kaynakları uygunluk\/verimlilik kapsamında değerlendirir."}]}
+,{"week":18,"date":"12-16 Ocak","topics":[{"name":"Bilişim Etiği ve İlkeleri","defter_notes":"BTY.5.4.1. Bilişim etiği kural ve ilkelerini yorumlayabilme","teacher_notes":"BTY.5.4.1. Bilişim etiği kural ve ilkelerini yorumlayabilme","surec":"a) Bilişim etiği ile ilgili temel kavramları inceler.\nb) Bilişim etiği kural ve ilkelerini bağlamdan kopmadan günlük hayatta kullanılacak\nşekilde dönüştürür.\nc) Bilişim etiği kural ve ilkelerine uygun davranmanın önemini yeniden ifade eder.","farkli":"a) Bilişim etiği ile ilgili temel kavramları inceler.\nb) Bilişim etiği kural ve ilkelerini bağlamdan kopmadan günlük hayatta kullanılacak\nşekilde dönüştürür.\nc) Bilişim etiği kural ve ilkelerine uygun davranmanın önemini yeniden ifade eder."}]}
+,{"week":19,"date":"02-06 Şubat","topics":[{"name":"Dijital Ortamlarda Gizlilik ve Güvenlik","defter_notes":"BTY.5.4.2. Dijital ortamlarda gizlilik ve güvenlik önlemlerini yönetebilme","teacher_notes":"BTY.5.4.2. Dijital ortamlarda gizlilik ve güvenlik önlemlerini yönetebilme","surec":"a) Dijital ortamlarda karşılaşabileceği gizlilik ve güvenlik risklerini belirler.\nb) Dijital ortamlarda alabileceği gizlilik ve güvenlik önlemlerini belirler.\nc) Dijital ortamlarda bilgi gizliliği ve güvenliğinin temel bileşenlerini ayırt eder.\nç) Dijital ortamda karşılaşılan bir durumu gizlilik ve güvenlik önlemleri açısından değerlendirir.","farkli":"a) Dijital ortamlarda karşılaşabileceği gizlilik ve güvenlik risklerini belirler.\nb) Dijital ortamlarda alabileceği gizlilik ve güvenlik önlemlerini belirler.\nc) Dijital ortamlarda bilgi gizliliği ve güvenliğinin temel bileşenlerini ayırt eder.\nç) Dijital ortamda karşılaşılan bir durumu gizlilik ve güvenlik önlemleri açısından değerlendirir."}]}
+,{"week":20,"date":"09-13 Şubat","topics":[{"name":"Yapay Zekâ Kullanım Alanları ve Alt Dalları","defter_notes":"BTY.5.5.1. Yapay zekâ uygulamalarını sınıflandırabilme","teacher_notes":"BTY.5.5.1. Yapay zekâ uygulamalarını sınıflandırabilme","surec":"a Yapay zekâ uygulamalarını belirler.\nb) Yapay zekâ uygulamalarının çalışma sistemi bileşenlerini ilişkilendirir.\nc) Yapay zekâ uygulamalarını alt boyutlara göre gruplandırır.","farkli":"a Yapay zekâ uygulamalarını belirler.\nb) Yapay zekâ uygulamalarının çalışma sistemi bileşenlerini ilişkilendirir.\nc) Yapay zekâ uygulamalarını alt boyutlara göre gruplandırır."}]}
+,{"week":21,"date":"16-20 Şubat","topics":[{"name":"Yapay Zekâ Kullanım Alanları ve Alt Dalları","defter_notes":"BTY.5.5.1. Yapay zekâ uygulamalarını sınıflandırabilme","teacher_notes":"BTY.5.5.1. Yapay zekâ uygulamalarını sınıflandırabilme","surec":"a) Yapay zekâ uygulamalarını belirler.\nb) Yapay zekâ uygulamalarının çalışma sistemi bileşenlerini ilişkilendirir.\nc) Yapay zekâ uygulamalarını alt boyutlara göre gruplandırır.","farkli":"a) Yapay zekâ uygulamalarını belirler.\nb) Yapay zekâ uygulamalarının çalışma sistemi bileşenlerini ilişkilendirir.\nc) Yapay zekâ uygulamalarını alt boyutlara göre gruplandırır."}]}
+,{"week":22,"date":"23-27 Şubat","topics":[{"name":"Yapay Zekâda Güvenlik","defter_notes":"BTY.5.5.2. Yapay zekâya ilişkin etik ve güvenlik\/gizlilik önlemlerini yönetebilme","teacher_notes":"BTY.5.5.2. Yapay zekâya ilişkin etik ve güvenlik\/gizlilik önlemlerini yönetebilme","surec":"a) Yapay zekâda etik ve güvenlik\/gizlilik risklerini belirler.\nb) Yapay zekâda etik ve güvenlik\/gizlilik önlemlerini belirler.\nc) Yapay zekâda etik ilkelerin ve bilgi güvenliğinin\/gizliliğinin temel bileşenlerini ayırt\neder.\nç) Yapay zekâ uygulamalarını etik ilkeler ile e-güvenlik\/e-gizlilik açısından değer-\nlendirir.","farkli":"a) Yapay zekâda etik ve güvenlik\/gizlilik risklerini belirler.\nb) Yapay zekâda etik ve güvenlik\/gizlilik önlemlerini belirler.\nc) Yapay zekâda etik ilkelerin ve bilgi güvenliğinin\/gizliliğinin temel bileşenlerini ayırt\neder.\nç) Yapay zekâ uygulamalarını etik ilkeler ile e-güvenlik\/e-gizlilik açısından değer-\nlendirir."}]}
+,{"week":23,"date":"02-06 Mart","topics":[{"name":"Yapay Zekâda Güvenlik","defter_notes":"BTY.5.5.2. Yapay zekâya ilişkin etik ve güvenlik\/gizlilik önlemlerini yönetebilme","teacher_notes":"BTY.5.5.2. Yapay zekâya ilişkin etik ve güvenlik\/gizlilik önlemlerini yönetebilme","surec":"a) Yapay zekâda etik ve güvenlik\/gizlilik risklerini belirler.\nb) Yapay zekâda etik ve güvenlik\/gizlilik önlemlerini belirler.\nc) Yapay zekâda etik ilkelerin ve bilgi güvenliğinin\/gizliliğinin temel bileşenlerini ayırt\neder.\nç) Yapay zekâ uygulamalarını etik ilkeler ile e-güvenlik\/e-gizlilik açısından değer-\nlendirir.","farkli":"a) Yapay zekâda etik ve güvenlik\/gizlilik risklerini belirler.\nb) Yapay zekâda etik ve güvenlik\/gizlilik önlemlerini belirler.\nc) Yapay zekâda etik ilkelerin ve bilgi güvenliğinin\/gizliliğinin temel bileşenlerini ayırt\neder.\nç) Yapay zekâ uygulamalarını etik ilkeler ile e-güvenlik\/e-gizlilik açısından değer-\nlendirir."}]}
+,{"week":24,"date":"09-13 Mart","topics":[{"name":"Problem Belirleme ve Algoritma Oluşturma","defter_notes":"BTY.5.6.1. Problem çözümü için algoritmik düşünebilme","teacher_notes":"BTY.5.6.1. Problem çözümü için algoritmik düşünebilme","surec":"a) Günlük yaşamda karşılaştığı bir problemi belirler.\nb) Belirlediği problemin girdi ve çıktılarını belirler.\nc) Belirlediği problemin çözümüne ilişkin işlem adımlarını listeler.\nç) İşlem adımlarını akış şeması ile gösterir.","farkli":"a) Günlük yaşamda karşılaştığı bir problemi belirler.\nb) Belirlediği problemin girdi ve çıktılarını belirler.\nc) Belirlediği problemin çözümüne ilişkin işlem adımlarını listeler.\nç) İşlem adımlarını akış şeması ile gösterir."}]}
+,{"week":25,"date":"23-27 Mart","topics":[{"name":"Problem Belirleme ve Algoritma Oluşturma","defter_notes":"BTY.5.6.1. Problem çözümü için algoritmik düşünebilme","teacher_notes":"BTY.5.6.1. Problem çözümü için algoritmik düşünebilme","surec":"a) Günlük yaşamda karşılaştığı bir problemi belirler.\nb) Belirlediği problemin girdi ve çıktılarını belirler.\nc) Belirlediği problemin çözümüne ilişkin işlem adımlarını listeler.\nç) İşlem adımlarını akış şeması ile gösterir.","farkli":"a) Günlük yaşamda karşılaştığı bir problemi belirler.\nb) Belirlediği problemin girdi ve çıktılarını belirler.\nc) Belirlediği problemin çözümüne ilişkin işlem adımlarını listeler.\nç) İşlem adımlarını akış şeması ile gösterir."}]}
+,{"week":26,"date":"30 Mart-03 Nisan","topics":[{"name":"Problem Belirleme ve Algoritma Oluşturma","defter_notes":"BTY.5.6.1. Problem çözümü için algoritmik düşünebilme","teacher_notes":"BTY.5.6.1. Problem çözümü için algoritmik düşünebilme","surec":"a) Günlük yaşamda karşılaştığı bir problemi belirler.\nb) Belirlediği problemin girdi ve çıktılarını belirler.\nc) Belirlediği problemin çözümüne ilişkin işlem adımlarını listeler.\nç) İşlem adımlarını akış şeması ile gösterir.","farkli":"a) Günlük yaşamda karşılaştığı bir problemi belirler.\nb) Belirlediği problemin girdi ve çıktılarını belirler.\nc) Belirlediği problemin çözümüne ilişkin işlem adımlarını listeler.\nç) İşlem adımlarını akış şeması ile gösterir."}]}
+,{"week":27,"date":"06-10 Nisan","topics":[{"name":"Problem Belirleme ve Algoritma Oluşturma","defter_notes":"BTY.5.6.1. Problem çözümü için algoritmik düşünebilme","teacher_notes":"BTY.5.6.1. Problem çözümü için algoritmik düşünebilme","surec":"a) Günlük yaşamda karşılaştığı bir problemi belirler.\nb) Belirlediği problemin girdi ve çıktılarını belirler.\nc) Belirlediği problemin çözümüne ilişkin işlem adımlarını listeler.\nç) İşlem adımlarını akış şeması ile gösterir.","farkli":"a) Günlük yaşamda karşılaştığı bir problemi belirler.\nb) Belirlediği problemin girdi ve çıktılarını belirler.\nc) Belirlediği problemin çözümüne ilişkin işlem adımlarını listeler.\nç) İşlem adımlarını akış şeması ile gösterir."}]}
+,{"week":28,"date":"13-17 Nisan","topics":[{"name":"Problem Belirleme ve Algoritma Oluşturma","defter_notes":"BTY.5.6.1. Problem çözümü için algoritmik düşünebilme","teacher_notes":"BTY.5.6.1. Problem çözümü için algoritmik düşünebilme","surec":"a) Günlük yaşamda karşılaştığı bir problemi belirler.\nb) Belirlediği problemin girdi ve çıktılarını belirler.\nc) Belirlediği problemin çözümüne ilişkin işlem adımlarını listeler.\nç) İşlem adımlarını akış şeması ile gösterir.","farkli":"a) Günlük yaşamda karşılaştığı bir problemi belirler.\nb) Belirlediği problemin girdi ve çıktılarını belirler.\nc) Belirlediği problemin çözümüne ilişkin işlem adımlarını listeler.\nç) İşlem adımlarını akış şeması ile gösterir."},{"name":"Algoritma Test Etme ve Geri Bildirim Alma","defter_notes":"BTY.5.6.2. Algoritma oluşturmada test edebilme-hata ayıklayabilme","teacher_notes":"BTY.5.6.2. Algoritma oluşturmada test edebilme-hata ayıklayabilme","surec":"a) Geliştirdiği algoritmayı test eder.\nb) Hataları ayıklayarak algoritmayı kullanıma hazır hâle getirir.","farkli":"a) Geliştirdiği algoritmayı test eder.\nb) Hataları ayıklayarak algoritmayı kullanıma hazır hâle getirir."}]}
+,{"week":29,"date":"20-24 Nisan","topics":[{"name":"Algoritma Test Etme ve Geri Bildirim Alma","defter_notes":"BTY.5.6.2. Algoritma oluşturmada test edebilme-hata ayıklayabilme","teacher_notes":"BTY.5.6.2. Algoritma oluşturmada test edebilme-hata ayıklayabilme","surec":"a) Geliştirdiği algoritmayı test eder.\nb) Hataları ayıklayarak algoritmayı kullanıma hazır hâle getirir.","farkli":"a) Geliştirdiği algoritmayı test eder.\nb) Hataları ayıklayarak algoritmayı kullanıma hazır hâle getirir."},{"name":"Yazılımda Kullanılan Bileşenler","defter_notes":"BTY.5.6.3. Yazılım geliştirme sürecinde kullanılan bileşenlerden yararlanabilme","teacher_notes":"BTY.5.6.3. Yazılım geliştirme sürecinde kullanılan bileşenlerden yararlanabilme","surec":"a) Yazılım geliştirme sürecinin bileşenlerini tanımlar.\nb) Yazılım geliştirme sürecinin bileşenlerini kullanır.\nc) Yazılım geliştirme sürecinde kullandığı bileşenleri değerlendirir.","farkli":"a) Yazılım geliştirme sürecinin bileşenlerini tanımlar.\nb) Yazılım geliştirme sürecinin bileşenlerini kullanır.\nc) Yazılım geliştirme sürecinde kullandığı bileşenleri değerlendirir."}]}
+,{"week":30,"date":"27 Nisan-01 Mayıs","topics":[{"name":"Yazılımda Kullanılan Bileşenler","defter_notes":"BTY.5.6.3. Yazılım geliştirme sürecinde kullanılan bileşenlerden yararlanabilme","teacher_notes":"BTY.5.6.3. Yazılım geliştirme sürecinde kullanılan bileşenlerden yararlanabilme","surec":"a) Yazılım geliştirme sürecinin bileşenlerini tanımlar.\nb) Yazılım geliştirme sürecinin bileşenlerini kullanır.\nc) Yazılım geliştirme sürecinde kullandığı bileşenleri değerlendirir.","farkli":"a) Yazılım geliştirme sürecinin bileşenlerini tanımlar.\nb) Yazılım geliştirme sürecinin bileşenlerini kullanır.\nc) Yazılım geliştirme sürecinde kullandığı bileşenleri değerlendirir."}]}
+,{"week":31,"date":"04-08 Mayıs","topics":[{"name":"Yazılımda Kullanılan Bileşenler","defter_notes":"BTY.5.6.3. Yazılım geliştirme sürecinde kullanılan bileşenlerden yararlanabilme","teacher_notes":"BTY.5.6.3. Yazılım geliştirme sürecinde kullanılan bileşenlerden yararlanabilme","surec":"a) Yazılım geliştirme sürecinin bileşenlerini tanımlar.\nb) Yazılım geliştirme sürecinin bileşenlerini kullanır.\nc) Yazılım geliştirme sürecinde kullandığı bileşenleri değerlendirir.","farkli":"a) Yazılım geliştirme sürecinin bileşenlerini tanımlar.\nb) Yazılım geliştirme sürecinin bileşenlerini kullanır.\nc) Yazılım geliştirme sürecinde kullandığı bileşenleri değerlendirir."},{"name":"Blok Tabanlı Ortamda Yazılım Geliştirme","defter_notes":"BTY.5.6.4. Blok tabanlı ortamda yazılım geliştirme sürecini yönetebilme","teacher_notes":"BTY.5.6.4. Blok tabanlı ortamda yazılım geliştirme sürecini yönetebilme","surec":"a) Blok tabanlı ortamda yazılım geliştirme sürecini planlar.\nb) Blok tabanlı ortamda yazılımı tasarlar.\nc) Blok tabanlı ortamda yazılımı oluşturur.\nç) Blok tabanlı ortamda oluşturulan yazılımı değerlendirir.","farkli":"a) Blok tabanlı ortamda yazılım geliştirme sürecini planlar.\nb) Blok tabanlı ortamda yazılımı tasarlar.\nc) Blok tabanlı ortamda yazılımı oluşturur.\nç) Blok tabanlı ortamda oluşturulan yazılımı değerlendirir."}]}
+,{"week":32,"date":"11-15 Mayıs","topics":[{"name":"Blok Tabanlı Ortamda Yazılım Geliştirme","defter_notes":"BTY.5.6.4. Blok tabanlı ortamda yazılım geliştirme sürecini yönetebilme","teacher_notes":"BTY.5.6.4. Blok tabanlı ortamda yazılım geliştirme sürecini yönetebilme","surec":"a) Blok tabanlı ortamda yazılım geliştirme sürecini planlar.\nb) Blok tabanlı ortamda yazılımı tasarlar.\nc) Blok tabanlı ortamda yazılımı oluşturur.\nç) Blok tabanlı ortamda oluşturulan yazılımı değerlendirir.","farkli":"a) Blok tabanlı ortamda yazılım geliştirme sürecini planlar.\nb) Blok tabanlı ortamda yazılımı tasarlar.\nc) Blok tabanlı ortamda yazılımı oluşturur.\nç) Blok tabanlı ortamda oluşturulan yazılımı değerlendirir."}]}
+,{"week":33,"date":"18-22 Mayıs","topics":[{"name":"Blok Tabanlı Ortamda Yazılım Geliştirme","defter_notes":"BTY.5.6.4. Blok tabanlı ortamda yazılım geliştirme sürecini yönetebilme","teacher_notes":"BTY.5.6.4. Blok tabanlı ortamda yazılım geliştirme sürecini yönetebilme","surec":"a) Blok tabanlı ortamda yazılım geliştirme sürecini planlar.\nb) Blok tabanlı ortamda yazılımı tasarlar.\nc) Blok tabanlı ortamda yazılımı oluşturur.\nç) Blok tabanlı ortamda oluşturulan yazılımı değerlendirir.","farkli":"a) Blok tabanlı ortamda yazılım geliştirme sürecini planlar.\nb) Blok tabanlı ortamda yazılımı tasarlar.\nc) Blok tabanlı ortamda yazılımı oluşturur.\nç) Blok tabanlı ortamda oluşturulan yazılımı değerlendirir."}]}
+,{"week":34,"date":"01-05 Haziran","topics":[{"name":"Blok Tabanlı Ortamda Yazılım Geliştirme","defter_notes":"BTY.5.6.4. Blok tabanlı ortamda yazılım geliştirme sürecini yönetebilme","teacher_notes":"BTY.5.6.4. Blok tabanlı ortamda yazılım geliştirme sürecini yönetebilme","surec":"a) Blok tabanlı ortamda yazılım geliştirme sürecini planlar.\nb) Blok tabanlı ortamda yazılımı tasarlar.\nc) Blok tabanlı ortamda yazılımı oluşturur.\nç) Blok tabanlı ortamda oluşturulan yazılımı değerlendirir.","farkli":"a) Blok tabanlı ortamda yazılım geliştirme sürecini planlar.\nb) Blok tabanlı ortamda yazılımı tasarlar.\nc) Blok tabanlı ortamda yazılımı oluşturur.\nç) Blok tabanlı ortamda oluşturulan yazılımı değerlendirir."}]}
+,{"week":35,"date":"08-12 Haziran","topics":[{"name":"Blok Tabanlı Ortamda Yazılım Geliştirme","defter_notes":"BTY.5.6.4. Blok tabanlı ortamda yazılım geliştirme sürecini yönetebilme","teacher_notes":"BTY.5.6.4. Blok tabanlı ortamda yazılım geliştirme sürecini yönetebilme","surec":"a) Blok tabanlı ortamda yazılım geliştirme sürecini planlar.\nb) Blok tabanlı ortamda yazılımı tasarlar.\nc) Blok tabanlı ortamda yazılımı oluşturur.\nç) Blok tabanlı ortamda oluşturulan yazılımı değerlendirir.","farkli":"a) Blok tabanlı ortamda yazılım geliştirme sürecini planlar.\nb) Blok tabanlı ortamda yazılımı tasarlar.\nc) Blok tabanlı ortamda yazılımı oluşturur.\nç) Blok tabanlı ortamda oluşturulan yazılımı değerlendirir."}]}
+,{"week":36,"date":"15-19 Haziran","topics":[{"name":"Blok Tabanlı Ortamda Yazılım Geliştirme","defter_notes":"BTY.5.6.4. Blok tabanlı ortamda yazılım geliştirme sürecini yönetebilme","teacher_notes":"BTY.5.6.4. Blok tabanlı ortamda yazılım geliştirme sürecini yönetebilme","surec":"a) Blok tabanlı ortamda yazılım geliştirme sürecini planlar.\nb) Blok tabanlı ortamda yazılımı tasarlar.\nc) Blok tabanlı ortamda yazılımı oluşturur.\nç) Blok tabanlı ortamda oluşturulan yazılımı değerlendirir.","farkli":"a) Blok tabanlı ortamda yazılım geliştirme sürecini planlar.\nb) Blok tabanlı ortamda yazılımı tasarlar.\nc) Blok tabanlı ortamda yazılımı oluşturur.\nç) Blok tabanlı ortamda oluşturulan yazılımı değerlendirir."}]}
+,{"week":37,"date":"22-26 Haziran","topics":[{"name":"SOSYAL ETKİNLİK","defter_notes":"SOSYAL ETKİNLİK","teacher_notes":"nan","surec":"nan","farkli":"nan","pdfs":[]}]}];
+let currentActiveTopic = {week: 1, topicIndex: 0};
+
+const weekList = document.getElementById('weekList');
+const mainArea = document.getElementById('mainArea');
+const pdfEmbedSection = document.getElementById('pdfEmbedSection');
+const pdfFrame = document.getElementById('pdfFrame');
+const fileInput = document.getElementById('fileInput');
+const embedPdfBtn = document.getElementById('embedPdfBtn');
+const notesArea = document.getElementById('notesArea');
+const headerTopic = document.getElementById('headerTopic');
+const sidebar = document.getElementById('sidebar');
+const mainContent = document.getElementById('mainContent');
+const backToTopBtn = document.getElementById('backToTopBtn');
+const searchInput = document.getElementById('searchInput');
+const downloadNotesBtn = document.getElementById('downloadNotesBtn');
+const darkModeToggle = document.getElementById('darkModeToggle');
+const menuToggleBtn = document.getElementById('menuToggle');
+const liveStatus = document.getElementById('liveStatus');
+const statusText = document.getElementById('statusText');
+const progressBar = document.getElementById('progressBar');
+const currentTimeElement = document.getElementById('currentTime');
+
+function renderWeeks(filterText = '') {
+    weekList.innerHTML = '';
+    const filteredWeeks = weeks.filter(w => 
+        w.topics.some(t => 
+            t.name.toLowerCase().includes(filterText.toLowerCase()) ||
+            t.defter_notes.toLowerCase().includes(filterText.toLowerCase()) ||
+            t.teacher_notes.toLowerCase().includes(filterText.toLowerCase())
+        )
+    );
+
+    filteredWeeks.forEach(w => {
+        const li = document.createElement('li');
+        li.className = 'week-list-item';
+        if (w.week < currentActiveTopic.week) {
+            li.classList.add('past');
+        } else if (w.week === currentActiveTopic.week) {
+            li.classList.add('active');
+        }
+
+        const weekHeader = document.createElement('div');
+        weekHeader.className = 'week-header';
+        weekHeader.innerHTML = `<span class="week-header-text">${w.week}. Hafta:</span>`;
+        li.appendChild(weekHeader);
+
+        const topicList = document.createElement('ul');
+        topicList.className = 'topic-list';
+
+        w.topics.forEach((t, index) => {
+            const topicLi = document.createElement('li');
+            topicLi.className = 'topic-list-item';
+            if (w.week === currentActiveTopic.week && index === currentActiveTopic.topicIndex) {
+                topicLi.classList.add('active');
+            }
+            topicLi.textContent = t.name;
+            topicLi.setAttribute('data-week', w.week);
+            topicLi.setAttribute('data-topic-index', index);
+
+            topicLi.addEventListener('click', (e) => {
+                e.stopPropagation();
+                document.querySelectorAll('.topic-list-item').forEach(item => item.classList.remove('active'));
+                topicLi.classList.add('active');
+                currentActiveTopic = { week: w.week, topicIndex: index };
+                renderTopic(currentActiveTopic.week, currentActiveTopic.topicIndex);
+            });
+            topicList.appendChild(topicLi);
+        });
+        li.appendChild(topicList);
+        weekList.appendChild(li);
+
+        weekHeader.addEventListener('click', () => {
+            topicList.style.display = topicList.style.display === 'block' ? 'none' : 'block';
+        });
+    });
+}
+
+function formatTextWithBreaks(text) {
+    if (!text) return '';
+    return text.replace(/\n/g, '<br>');
+}
+
+// GÜNCELLENMİŞ renderTopic FONKSİYONU
+function renderTopic(weekNum, topicIndex){
+    const w = weeks.find(x => x.week == weekNum);
+    if(!w || !w.topics[topicIndex]) return;
+    
+    const t = w.topics[topicIndex];
+    
+    // Eski mainArea'yı temizle, şimdi sadece header bilgileri için kullanacağız.
+    mainArea.innerHTML = '';
+    headerTopic.textContent = t.name;
+
+    // Yeni sekme içeriklerini doldur
+    const kazanimContent = document.getElementById('kazanimContent');
+    const surecContent = document.getElementById('surecContent');
+    const farklilastirmaContent = document.getElementById('farklilastirmaContent');
+    
+    kazanimContent.innerHTML = `<div class="info-item"><strong>Konu:</strong> <span class="thin-text">${t.name}</span></div>
+                                <div class="info-item"><strong>Öğrenme Çıktısı:</strong> <span class="thin-text">${t.teacher_notes}</span></div>`;
+
+    surecContent.innerHTML = formatTextWithBreaks(t.surec) || '<p style="color: var(--muted);">Bu konu için süreç bileşeni belirtilmemiş.</p>';
+    farklilastirmaContent.innerHTML = formatTextWithBreaks(t.farkli) || '<p style="color: var(--muted);">Bu konu için farklılaştırma içeriği belirtilmemiş.</p>';
+
+    // PDF butonunun görünürlüğünü ayarla
+    pdfEmbedSection.style.display = 'none';
+    pdfFrame.src = '';
+    if (t.pdfs && t.pdfs.length > 0) {
+        embedPdfBtn.style.display = 'inline-block';
+    } else {
+        embedPdfBtn.style.display = 'none';
+    }
+    
+    // Kaydedilmiş notları yükle
+    const savedNotes = localStorage.getItem(`notes_week_${weekNum}_topic_${topicIndex}`);
+    const notesArea = document.getElementById('notesArea');
+    notesArea.value = savedNotes || '';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+const schedule = {
+    weekday: [
+        { name: "1. DERS", start: "08:30", end: "09:10" },
+        { name: "TENEFFÜs", start: "09:10", end: "09:25" },
+        { name: "2. DERS", start: "09:25", end: "10:05" },
+        { name: "TENEFFÜs", start: "10:05", end: "10:20" },
+        { name: "3. DERS", start: "10:20", end: "11:00" },
+        { name: "TENEFFÜs", start: "11:00", end: "11:10" },
+        { name: "4. DERS", start: "11:10", end: "11:50" },
+        { name: "ÖĞLE TATİLİ", start: "11:50", end: "12:55" },
+        { name: "5. DERS", start: "12:55", end: "13:35" },
+        { name: "TENEFFÜs", start: "13:35", end: "13:45" },
+        { name: "6. DERS", start: "13:45", end: "14:25" },
+        { name: "TENEFFÜs", start: "14:25", end: "14:35" },
+        { name: "7. DERS", start: "14:35", end: "15:15" },
+    ],
+    friday: [
+        { name: "1. DERS", start: "08:30", end: "09:10" },
+        { name: "TENEFFÜs", start: "09:10", end: "09:20" },
+        { name: "2. DERS", start: "09:20", end: "10:00" },
+        { name: "TENEFFÜs", start: "10:00", end: "10:10" },
+        { name: "3. DERS", start: "10:10", end: "10:50" },
+        { name: "TENEFFÜs", start: "10:50", end: "11:00" },
+        { name: "4. DERS", start: "11:00", end: "11:40" },
+        { name: "TENEFFÜs", start: "11:40", end: "11:50" },
+        { name: "5. DERS", start: "11:50", end: "12:30" },
+        { name: "ÖĞLE TATİLİ", start: "12:30", end: "13:45" },
+        { name: "6. DERS", start: "13:45", end: "14:25" },
+        { name: "TENEFFÜs", start: "14:25", end: "14:35" },
+        { name: "7. DERS", start: "14:35", end: "15:15" },
+    ]
+};
+
+function parseTime(timeStr) {
+    const [hours, minutes] = timeStr.split(':').map(Number);
+    const date = new Date();
+    date.setHours(hours, minutes, 0, 0);
+    return date;
+}
+
+function updateLiveStatus() {
+    const now = new Date();
+    const day = now.getDay();
+    const currentSchedule = (day === 5) ? schedule.friday : schedule.weekday;
+
+    let status = "Ders Dışı";
+    let progress = 0;
+    
+    const activePeriod = currentSchedule.find(period => {
+        const start = parseTime(period.start);
+        const end = parseTime(period.end);
+        return now >= start && now < end;
+    });
+
+    if (activePeriod) {
+        const start = parseTime(activePeriod.start);
+        const end = parseTime(activePeriod.end);
+        const elapsed = (now - start);
+        const duration = (end - start);
+        
+        status = activePeriod.name;
+        progress = (elapsed / duration) * 100;
+        if (progress > 100) progress = 100;
+        
+        statusText.textContent = status;
+    } else if (day === 0 || day === 6) {
+        status = "Hafta Sonu";
+        statusText.textContent = status;
+    } else {
+        statusText.textContent = status;
+    }
+    
+    const formattedTime = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    currentTimeElement.textContent = formattedTime;
+    progressBar.style.width = `${progress}%`;
+    liveStatus.style.display = 'flex';
+}
+
+renderWeeks();
+if(weeks.length > 0 && weeks[0].topics.length > 0){
+    renderTopic(weeks[0].week, 0);
+}
+
+setInterval(updateLiveStatus, 1000);
+updateLiveStatus();
+
+notesArea.addEventListener('keyup', () => {
+  const { week, topicIndex } = currentActiveTopic;
+  localStorage.setItem(`notes_week_${week}_topic_${topicIndex}`, notesArea.value);
+});
+
+embedPdfBtn.addEventListener('click', () => {
+  const currentWeekData = weeks.find(x => x.week == currentActiveTopic.week);
+  const currentTopicData = currentWeekData.topics[currentActiveTopic.topicIndex];
+  if (!currentTopicData || !currentTopicData.pdfs || currentTopicData.pdfs.length === 0) {
+    alert('Bu konu için hazır sunu bulunmamaktadır.');
+    return;
+  }
+  const pdfUrl = currentTopicData.pdfs[0];
+  pdfEmbedSection.style.display = 'block';
+  pdfFrame.src = pdfUrl;
+  pdfEmbedSection.scrollIntoView({ behavior: 'smooth' });
+});
+
+const openPdfBtn = document.getElementById('openPdfBtn');
+openPdfBtn.addEventListener('click', () => {
+  fileInput.click();
+});
+
+fileInput.addEventListener('change', (event) => {
+  const file = event.target.files[0];
+  if (file) {
+    const fileURL = URL.createObjectURL(file);
+    pdfFrame.src = fileURL;
+    pdfEmbedSection.style.display = 'block';
+    pdfEmbedSection.scrollIntoView({ behavior: 'smooth' });
+  }
+});
+
+menuToggleBtn.addEventListener('click', () => {
+    const isSidebarActive = sidebar.classList.toggle('active');
+    mainContent.classList.toggle('shifted', isSidebarActive);
+    darkModeToggle.classList.toggle('shifted', isSidebarActive);
+    menuToggleBtn.innerHTML = isSidebarActive ? '&lt;' : '&#9776;';
+});
+
+window.addEventListener('scroll', () => {
+  if (window.scrollY > 200) {
+    backToTopBtn.style.display = 'block';
+  } else {
+    backToTopBtn.style.display = 'none';
+  }
+});
+
+backToTopBtn.addEventListener('click', () => {
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+});
+
+searchInput.addEventListener('keyup', (e) => {
+    renderWeeks(e.target.value);
+});
+
+downloadNotesBtn.addEventListener('click', () => {
+    const text = notesArea.value;
+    const { week, topicIndex } = currentActiveTopic;
+    const currentWeekData = weeks.find(x => x.week == week);
+    const filename = `Hafta_${currentWeekData.week}_${currentWeekData.topics[topicIndex].name.replace(/ /g, '_')}_Notlari.txt`;
+    const element = document.createElement('a');
+    element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(text));
+    element.setAttribute('download', filename);
+    element.style.display = 'none';
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+});
+
+darkModeToggle.addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+    if (document.body.classList.contains('dark-mode')) {
+        localStorage.setItem('theme', 'dark');
+        darkModeToggle.innerHTML = '&#9790;';
+    } else {
+        localStorage.setItem('theme', 'light');
+        darkModeToggle.innerHTML = '&#9788;';
+    }
+});
+
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme === 'dark') {
+    document.body.classList.add('dark-mode');
+    darkModeToggle.innerHTML = '&#9790;';
+} else {
+    darkModeToggle.innerHTML = '&#9788;';
+}
+
+// YENİ SEKME MANTIĞI
+const tabButtons = document.querySelectorAll('.tab-btn');
+const tabPanes = document.querySelectorAll('.tab-pane');
+
+tabButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    // Önce tüm aktif durumları kaldır
+    tabButtons.forEach(btn => btn.classList.remove('active'));
+    tabPanes.forEach(pane => pane.classList.remove('active'));
+
+    // Tıklanan butonu aktif yap
+    button.classList.add('active');
+    
+    // İlgili içeriği göster
+    const tabId = button.getAttribute('data-tab');
+    document.getElementById(tabId + 'Content').classList.add('active');
+  });
+});
+
+</script>
+</body>
+</html>
